@@ -1,67 +1,131 @@
-from rest_framework import generics
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from django.shortcuts import get_object_or_404
+
 from .models import Avtosalon, Transport
 from .serializers import AvtosalonSerializer, TransportSerializer
 
 
-# --- TRANSPORT VIEWS ---
+# ==================== AVTOSALON ====================
 
-class TransportListApiView(generics.ListAPIView):
-    queryset = Transport.objects.all()
-    serializer_class = TransportSerializer
+# 1) UPDATE (PUT - to'liq, PATCH - qisman)
+class AvtosalonUpdateAPIView(APIView):
+    def put(self, request, pk):
+        avtosalon = get_object_or_404(Avtosalon, pk=pk)
+        serializer = AvtosalonSerializer(avtosalon, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-class TransportCreateApiView(generics.CreateAPIView):
-    queryset = Transport.objects.all()
-    serializer_class = TransportSerializer
-
-
-class TransportDetailApiView(generics.RetrieveAPIView):
-    queryset = Transport.objects.all()
-    serializer_class = TransportSerializer
-
-
-class TransportDeleteApiView(generics.DestroyAPIView):
-    queryset = Transport.objects.all()
-    serializer_class = TransportSerializer
-
-
-class TransportEditApiView(generics.UpdateAPIView):
-    queryset = Transport.objects.all()
-    serializer_class = TransportSerializer
+    def patch(self, request, pk):
+        avtosalon = get_object_or_404(Avtosalon, pk=pk)
+        serializer = AvtosalonSerializer(avtosalon, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class TransportMixedApiView(generics.ListCreateAPIView):
-    queryset = Transport.objects.all()
-    serializer_class = TransportSerializer
+# 2) DELETE
+class AvtosalonDeleteAPIView(APIView):
+    def delete(self, request, pk):
+        avtosalon = get_object_or_404(Avtosalon, pk=pk)
+        avtosalon.delete()
+        return Response(
+            {"message": "Avtosalon o'chirildi"},
+            status=status.HTTP_204_NO_CONTENT
+        )
 
 
-# --- AVTOSALON VIEWS ---
+# 3) MIX (GET + PUT + PATCH + DELETE)
+class AvtosalonMixAPIView(APIView):
+    def get_object(self, pk):
+        return get_object_or_404(Avtosalon, pk=pk)
 
-class AvtosalonListApiView(generics.ListAPIView):
-    queryset = Avtosalon.objects.all()
-    serializer_class = AvtosalonSerializer
+    def get(self, request, pk):
+        avtosalon = self.get_object(pk)
+        serializer = AvtosalonSerializer(avtosalon)
+        return Response(serializer.data)
+
+    def put(self, request, pk):
+        avtosalon = self.get_object(pk)
+        serializer = AvtosalonSerializer(avtosalon, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def patch(self, request, pk):
+        avtosalon = self.get_object(pk)
+        serializer = AvtosalonSerializer(avtosalon, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request, pk):
+        avtosalon = self.get_object(pk)
+        avtosalon.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class AvtosalonCreateApiView(generics.CreateAPIView):
-    queryset = Avtosalon.objects.all()
-    serializer_class = AvtosalonSerializer
+# ==================== TRANSPORT ====================
+
+# 1) UPDATE (PUT - to'liq, PATCH - qisman)
+class TransportUpdateAPIView(APIView):
+    def put(self, request, pk):
+        transport = get_object_or_404(Transport, pk=pk)
+        serializer = TransportSerializer(transport, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def patch(self, request, pk):
+        transport = get_object_or_404(Transport, pk=pk)
+        serializer = TransportSerializer(transport, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class AvtosalonDetailApiView(generics.RetrieveAPIView):
-    queryset = Avtosalon.objects.all()
-    serializer_class = AvtosalonSerializer
+# 2) DELETE
+class TransportDeleteAPIView(APIView):
+    def delete(self, request, pk):
+        transport = get_object_or_404(Transport, pk=pk)
+        transport.delete()
+        return Response(
+            {"message": "Transport o'chirildi"},
+            status=status.HTTP_204_NO_CONTENT
+        )
 
 
-class AvtosalonDeleteApiView(generics.DestroyAPIView):
-    queryset = Avtosalon.objects.all()
-    serializer_class = AvtosalonSerializer
+# 3) MIX (GET + PUT + PATCH + DELETE)
+class TransportMixAPIView(APIView):
+    def get_object(self, pk):
+        return get_object_or_404(Transport, pk=pk)
 
+    def get(self, request, pk):
+        transport = self.get_object(pk)
+        serializer = TransportSerializer(transport)
+        return Response(serializer.data)
 
-class AvtosalonEditApiView(generics.UpdateAPIView):
-    queryset = Avtosalon.objects.all()
-    serializer_class = AvtosalonSerializer
+    def put(self, request, pk):
+        transport = self.get_object(pk)
+        serializer = TransportSerializer(transport, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
+    def patch(self, request, pk):
+        transport = self.get_object(pk)
+        serializer = TransportSerializer(transport, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
-class AvtosalonMixedApiView(generics.ListCreateAPIView):
-    queryset = Avtosalon.objects.all()
-    serializer_class = AvtosalonSerializer
+    def delete(self, request, pk):
+        transport = self.get_object(pk)
+        transport.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

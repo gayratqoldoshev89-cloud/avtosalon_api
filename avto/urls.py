@@ -1,31 +1,17 @@
 from django.urls import path
 from .views import (
-    TransportListApiView,
-    TransportCreateApiView,
-    TransportDetailApiView,
-    TransportDeleteApiView,
-    TransportEditApiView,
-    TransportMixedApiView,
-    AvtosalonListApiView,
-    AvtosalonCreateApiView,
-    AvtosalonDetailApiView,
-    AvtosalonDeleteApiView,
-    AvtosalonEditApiView,
-    AvtosalonMixedApiView,
+    AvtosalonUpdateAPIView, AvtosalonDeleteAPIView, AvtosalonMixAPIView,
+    TransportUpdateAPIView, TransportDeleteAPIView, TransportMixAPIView,
 )
 
 urlpatterns = [
-    path("transport/list/", TransportListApiView.as_view()),
-    path("transport/create/", TransportCreateApiView.as_view()),
-    path("transport/<int:pk>/detail/", TransportDetailApiView.as_view()),
-    path("transport/<int:pk>/delete/", TransportDeleteApiView.as_view()),
-    path("transport/<int:pk>/edit/", TransportEditApiView.as_view()),
-    path("transport/mixed/", TransportMixedApiView.as_view()),
+    # Avtosalon
+    path('avtosalon/<int:pk>/update/', AvtosalonUpdateAPIView.as_view()),
+    path('avtosalon/<int:pk>/delete/', AvtosalonDeleteAPIView.as_view()),
+    path('avtosalon/<int:pk>/', AvtosalonMixAPIView.as_view()),
 
-    path("avtosalon/list/", AvtosalonListApiView.as_view()),
-    path("avtosalon/create/", AvtosalonCreateApiView.as_view()),
-    path("avtosalon/<int:pk>/detail/", AvtosalonDetailApiView.as_view()),
-    path("avtosalon/<int:pk>/delete/", AvtosalonDeleteApiView.as_view()),
-    path("avtosalon/<int:pk>/edit/", AvtosalonEditApiView.as_view()),
-    path("avtosalon/mixed/", AvtosalonMixedApiView.as_view()),
+    # Transport
+    path('transport/<int:pk>/update/', TransportUpdateAPIView.as_view()),
+    path('transport/<int:pk>/delete/', TransportDeleteAPIView.as_view()),
+    path('transport/<int:pk>/', TransportMixAPIView.as_view()),
 ]
